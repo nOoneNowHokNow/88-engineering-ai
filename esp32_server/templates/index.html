@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>ESP32 Dashboard</title>
+
+<style>
+
+body{
+background:#111;
+color:white;
+font-family:Arial;
+padding:20px;
+}
+
+.container{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.device{
+background:#222;
+padding:20px;
+border-radius:10px;
+width:250px;
+}
+
+.online{
+color:#00ff7f;
+font-weight:bold;
+}
+
+.offline{
+color:#ff4d4d;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>ESP32 Monitor</h1>
+
+<div id="deviceCount">Loading...</div>
+
+<br>
+
+<div class="container" id="devices"></div>
+
+<script>
+
+async function loadDevices(){
+
+    let response = await fetch("/api/devices")
+    let data = await response.json()
+
+    let container = document.getElementById("devices")
+    container.innerHTML = ""
+
+    let ids = Object.keys(data)
+
+    document.getElementById("deviceCount").innerText =
+        "Connected devices: " + ids.length
+
+    ids.forEach(function(id){
+
+        let item = data[id]
+        let device = item.data
+        let status = item.status
+
+        let colorClass = (status === "ONLINE") ? "online" : "offline"
+
+        let html = "<div class='device'>"
+
+        html += "<h3>" + id + "</h3>"
+
+        html += "<p>Status: <span class='" + colorClass + "'>" + status + "</span></p>"
+
+        for(let key in device){
+
+            if(key != "id"){
+
+                let value = device[key]
+
+                if(value == null){
+                    value = "N/A"
+                }
+
+                html += "<p>" + key + " : " + value + "</p>"
+            }
+        }
+
+        html += "</div>"
+
+        container.innerHTML += html
+    })
+}
+
+setInterval(loadDevices, 2000)
+loadDevices()
+
+</script>
+
+</body>
+
+</html>
